@@ -1,0 +1,48 @@
+@model CustomerCreateViewModel
+
+@{
+    ViewData["Title"] = "Ajouter un client";
+}
+
+<h1>Ajouter un client</h1>
+
+@* affichage des erreurs de ModelState *@
+@if (ViewBag.Errors != null)
+{
+    <div class="text-danger">
+        <ul>
+            @foreach (string error in ViewBag.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" type="email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MembershipTypeId" class="form-label">Type d'abonnement</label>
+        <select asp-for="MembershipTypeId" asp-items="Model.MembershipTypes" class="form-select">
+            <option value="">Sélectionnez un abonnement</option>
+        </select>
+        <span asp-validation-for="MembershipTypeId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>
+

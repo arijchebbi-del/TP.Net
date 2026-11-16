@@ -1,0 +1,48 @@
+@model AspCoreFirstApp.Models.MovieIndexViewModel
+
+@{
+    ViewData["Title"] = "Films";
+}
+
+<section class="movie-page">
+    <div class="page-heading">
+        <div>
+            <p class="eyebrow">Catalogue</p>
+            <h1>Liste des films</h1>
+        </div>
+        <a class="btn btn-primary" asp-action="ByRelease" asp-route-year="2020" asp-route-month="3">
+            Films de mars 2020
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="table movie-table">
+            <thead>
+                <tr>
+                    <th>Identifiant</th>
+                    <th>Nom du film</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var movie in Model.Movies)
+            {
+                <tr>
+                    <td>@movie.Id</td>
+                    <td class="movie-name">@movie.Name</td>
+                    <td>
+                        <a class="btn btn-outline-primary btn-sm"
+                           asp-action="Details" asp-route-id="@movie.Id">
+                            Voir les réservations
+                        </a>
+                        <a class="btn btn-outline-secondary btn-sm"
+                           asp-action="Edit" asp-route-id="@movie.Id">
+                            Modifier
+                        </a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

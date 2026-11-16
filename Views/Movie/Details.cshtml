@@ -1,0 +1,105 @@
+@model MovieDetailsViewModel
+
+@{
+    ViewData["Title"] = "Détails du film";
+}
+
+<section class="movie-details">
+    <a class="back-link" asp-action="Index">&larr; Retour à la liste</a>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success">@successMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+
+    <div class="details-card">
+        <p class="eyebrow">Détails du film</p>
+        <h1>@Model.Movie.Name</h1>
+        <dl class="movie-info">
+            <dt>Identifiant</dt>
+            <dd>@Model.Movie.Id</dd>
+            <dt>Disponibilité</dt>
+            <dd>@(Model.Movie.IsAvailable ? "Disponible" : "Indisponible")</dd>
+            <dt>Note moyenne</dt>
+            <dd>@(Model.AverageRating?.ToString("0.0") ?? "Aucune note")</dd>
+        </dl>
+    </div>
+
+    @if (Model.Movie.IsAvailable)
+    {
+        <div class="customers-card">
+            <h2>Louer ce film</h2>
+            <form asp-action="Rent" asp-route-id="@Model.Movie.Id" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <label for="customerId">Client</label>
+                <select id="customerId" name="customerId" class="form-select" required>
+                    <option value="">Sélectionnez un client</option>
+                    @foreach (var customer in Model.Customers)
+                    {
+                        <option value="@customer.Id">@customer.Name</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-primary mt-2">Louer</button>
+            </form>
+        </div>
+    }
+
+    <div class="customers-card">
+        <h2>Avis des clients</h2>
+        @if (Model.ReviewError is not null)
+        {
+            <div class="alert alert-warning">@Model.ReviewError</div>
+        }
+        else if (Model.Reviews.Count == 0)
+        {
+            <p>Aucun avis pour ce film.</p>
+        }
+        else
+        {
+            <ul>
+            @foreach (var review in Model.Reviews)
+            {
+                <li>
+                    <strong>@review.Rating/5</strong>
+                    @if (!string.IsNullOrWhiteSpace(review.Comment))
+                    {
+                        <span> - @review.Comment</span>
+                    }
+                    @if (review.Tags.Count > 0)
+                    {
+                        <small>(@string.Join(", ", review.Tags))</small>
+                    }
+                </li>
+            }
+            </ul>
+        }
+
+        <h3>Donner un avis</h3>
+        <form asp-action="Review" method="post">
+            <input type="hidden" name="MovieId" value="@Model.Movie.Id" />
+            <div class="mb-2">
+                <label for="rating">Note</label>
+                <select id="rating" name="Rating" class="form-select" required>
+                    <option value="">Sélectionnez une note</option>
+                    @for (var rating = 1; rating <= 5; rating++)
+                    {
+                        <option value="@rating">@rating/5</option>
+                    }
+                </select>
+            </div>
+            <div class="mb-2">
+                <label for="comment">Commentaire</label>
+                <textarea id="comment" name="Comment" class="form-control" maxlength="2000"></textarea>
+            </div>
+            <div class="mb-2">
+                <label for="tags">Étiquettes</label>
+                <input id="tags" name="Tags" class="form-control" placeholder="spoiler, action" />
+            </div>
+            <button type="submit" class="btn btn-secondary">Publier l'avis</button>
+        </form>
+    </div>
+</section>
