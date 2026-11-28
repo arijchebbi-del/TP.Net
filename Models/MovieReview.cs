@@ -3,6 +3,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace AspCoreFirstApp.Models;
 
+[BsonIgnoreExtraElements]
 public class MovieReview
 {
     [BsonId]

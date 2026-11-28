@@ -30,6 +30,9 @@ public int Id { get; set; }
 [Required, StringLength(50)]
 public string Name { get; set; } = "";
 public int DiscountPercent { get; set; }
+    public int DurationInMonth { get; internal set; }
+    public int SignUpFee { get; internal set; }
+    public int DiscountRate { get; internal set; }
 }
 public class Customer
 {

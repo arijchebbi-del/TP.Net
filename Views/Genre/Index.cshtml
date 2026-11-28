@@ -1,41 +1,64 @@
 @model IEnumerable<Genre>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Genres";
 }
 
-<h1>Index</h1>
+<section class="home-dashboard">
+    <div class="home-hero">
+        <div>
+            <p class="eyebrow">Organisation • Catalogue</p>
+            <h1>Liste des genres</h1>
+            <p class="home-intro">Gérez les catégories disponibles pour classer les films de votre catalogue.</p>
+        </div>
+        <a class="btn btn-primary home-hero-action" asp-action="Create">
+            + Nouveau genre
+        </a>
+    </div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Id)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Id)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                @Html.ActionLink("Edit", "Edit", new { /* id=item.PrimaryKey */ }) |
-                @Html.ActionLink("Details", "Details", new { /* id=item.PrimaryKey */ }) |
-                @Html.ActionLink("Delete", "Delete", new { /* id=item.PrimaryKey */ })
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Catégories</p>
+            <h2>Genres enregistrés</h2>
+        </div>
+        <span class="section-count">@Model.Count() genre(s)</span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="architecture-note">
+            <div>
+                <p class="eyebrow">Aucun élément</p>
+                <h2>Aucun genre enregistré</h2>
+                <p>Commencez par créer une première catégorie (Action, Comédie, Drame...).</p>
+            </div>
+            <a class="btn btn-primary" asp-action="Create">Créer un genre</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive bg-white rounded-4 shadow-sm p-3">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr class="text-uppercase small text-muted">
+                        <th style="width: 140px;">Identifiant</th>
+                        <th>Nom du genre</th>
+                        <th class="text-end">Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-muted fw-semibold">#@item.Id</td>
+                            <td class="fw-bold">@item.Name</td>
+                            <td class="text-end">
+                                <span class="badge bg-light text-dark border">Actif</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

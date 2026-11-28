@@ -31,7 +31,7 @@ builder.Services.AddSingleton<IMongoClient>(_ =>
 {
     var mongoSettings = MongoClientSettings.FromConnectionString(
         builder.Configuration["MongoDb:ConnectionString"]!);
-    mongoSettings.ServerSelectionTimeout = TimeSpan.FromSeconds(3);
+    mongoSettings.ServerSelectionTimeout = TimeSpan.FromSeconds(10);
     return new MongoClient(mongoSettings);
 });
 builder.Services.AddScoped<ReviewService>();

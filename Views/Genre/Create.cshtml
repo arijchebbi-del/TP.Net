@@ -1,37 +1,45 @@
 @model Genre
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Créer un genre";
 }
 
-<h1>Create</h1>
+<section class="home-dashboard">
+    <div class="home-hero">
+        <div>
+            <p class="eyebrow">Organisation • Catalogue</p>
+            <h1>Nouveau genre</h1>
+            <p class="home-intro">Ajoutez une nouvelle catégorie pour organiser les films du catalogue.</p>
+        </div>
+        <a class="btn btn-outline-light" asp-action="Index">
+            ← Retour à la liste
+        </a>
+    </div>
 
-<h4>Genre</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Formulaire</p>
+            <h2>Informations du genre</h2>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-4 shadow-sm p-4" style="max-width: 600px;">
         <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Id" class="control-label"></label>
-                <input asp-for="Id" class="form-control" />
-                <span asp-validation-for="Id" class="text-danger"></span>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+            <div class="mb-4">
+                <label asp-for="Name" class="form-label fw-bold">Nom du genre</label>
+                <input asp-for="Name" class="form-control" placeholder="Ex : Science-Fiction, Thriller..." required />
+                <span asp-validation-for="Name" class="text-danger small"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Enregistrer le genre</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
             </div>
         </form>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+</section>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}

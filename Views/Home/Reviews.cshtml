@@ -1,0 +1,163 @@
+@{
+    ViewData["Title"] = "Avis clients";
+}
+
+<section class="home-dashboard">
+    <div class="home-hero">
+        <div>
+            <p class="eyebrow">MongoDB • Espace Avis</p>
+            <h1>Tous les avis clients</h1>
+            <p class="home-intro">Consultez les avis détaillés des spectateurs et publiez votre propre note.</p>
+        </div>
+        <a class="btn btn-outline-light" asp-controller="Home" asp-action="Index">← Retour à l'accueil</a>
+    </div>
+
+    <div class="architecture-note mb-4">
+        <div>
+            <p class="eyebrow">Sélection du film</p>
+            <h2>Filtrer par numéro de film</h2>
+            <p>Choisissez l'identifiant du film pour afficher et publier ses avis.</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <input type="number" id="selectedMovieId" class="form-control" value="1" min="1" style="width: 100px;" />
+            <button type="button" class="btn btn-primary" onclick="loadReviews()">Charger les avis</button>
+        </div>
+    </div>
+
+    <!-- Liste détaillée des avis -->
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">Retours spectateurs</p>
+            <h2>Avis enregistrés</h2>
+        </div>
+        <span class="section-count" id="reviewsCount">0 avis</span>
+    </div>
+
+    <div id="reviewsList" class="section-grid mb-5">
+        <p class="text-muted">Chargement des avis...</p>
+    </div>
+
+    <!-- Formulaire d'ajout d'avis -->
+    <div class="architecture-note" style="display: block;">
+        <p class="eyebrow">Nouvelle contribution</p>
+        <h2 class="mb-3">Ajouter mon avis</h2>
+
+        <div id="formAlert" class="alert d-none"></div>
+
+        <form id="addReviewForm">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="movieIdInput" class="form-label fw-bold">Numéro du film (MovieId)</label>
+                    <input type="number" id="movieIdInput" class="form-control" value="1" min="1" required />
+                </div>
+
+                <div class="col-md-8 mb-3">
+                    <label for="ratingInput" class="form-label fw-bold">Note (sur 5)</label>
+                    <select id="ratingInput" class="form-select" required>
+                        <option value="5">⭐⭐⭐⭐⭐ (5/5) - Excellent</option>
+                        <option value="4">⭐⭐⭐⭐ (4/5) - Très bon</option>
+                        <option value="3">⭐⭐⭐ (3/5) - Moyen</option>
+                        <option value="2">⭐⭐ (2/5) - Décevant</option>
+                        <option value="1">⭐ (1/5) - À éviter</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="commentInput" class="form-label fw-bold">Commentaire détaillé</label>
+                <textarea id="commentInput" class="form-control" rows="3" placeholder="Qu'avez-vous pensé du film, du scénario, du son..." required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="tagsInput" class="form-label fw-bold">Étiquettes (séparées par des virgules)</label>
+                <input type="text" id="tagsInput" class="form-control" placeholder="ex: action, suspense, bande-son" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Publier mon avis</button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        async function loadReviews() {
+            const movieId = document.getElementById('selectedMovieId').value || 1;
+            document.getElementById('movieIdInput').value = movieId;
+            const listContainer = document.getElementById('reviewsList');
+            const countBadge = document.getElementById('reviewsCount');
+
+            listContainer.innerHTML = '<p class="text-muted">Chargement en cours...</p>';
+
+            try {
+                const response = await fetch(`/api/movies/${movieId}/reviews`);
+                if (!response.ok) throw new Error('Erreur réseau');
+                const reviews = await response.json();
+
+                countBadge.textContent = `${reviews.length} avis`;
+
+                if (reviews.length === 0) {
+                    listContainer.innerHTML = `
+                        <div class="section-card" style="grid-column: 1 / -1;">
+                            <span class="section-card-kicker">Film #${movieId}</span>
+                            <h3>Aucun avis pour le moment</h3>
+                            <p>Utilisez le formulaire ci-dessous pour publier le premier avis sur ce film.</p>
+                        </div>`;
+                    return;
+                }
+
+                listContainer.innerHTML = reviews.map(r => {
+                    const stars = '⭐'.repeat(r.rating || 0);
+                    const tags = Array.isArray(r.tags) && r.tags.length > 0
+                        ? `<span class="section-card-link">🏷️ ${r.tags.join(', ')}</span>`
+                        : (typeof r.tags === 'string' && r.tags ? `<span class="section-card-link">🏷️ ${r.tags}</span>` : '');
+                    const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : 'Récent';
+
+                    return `
+                        <div class="section-card">
+                            <span class="section-card-kicker">${stars} (${r.rating}/5) • ${dateStr}</span>
+                            <h3>Film #${r.movieId}</h3>
+                            <p>${r.comment || 'Aucun commentaire.'}</p>
+                            ${tags}
+                        </div>`;
+                }).join('');
+            } catch (err) {
+                listContainer.innerHTML = '<div class="alert alert-danger">Impossible de charger les avis depuis MongoDB.</div>';
+            }
+        }
+
+        document.getElementById('addReviewForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const movieId = parseInt(document.getElementById('movieIdInput').value, 10);
+            const rating = parseInt(document.getElementById('ratingInput').value, 10);
+            const comment = document.getElementById('commentInput').value.trim();
+            const rawTags = document.getElementById('tagsInput').value.trim();
+            const tags = rawTags ? rawTags.split(',').map(t => t.trim()).filter(t => t) : [];
+
+            const alertBox = document.getElementById('formAlert');
+
+            try {
+                const response = await fetch(`/api/movies/${movieId}/reviews`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ movieId, rating, comment, tags })
+                });
+
+                if (!response.ok) throw new Error('Échec de l’enregistrement');
+
+                alertBox.className = 'alert alert-success';
+                alertBox.textContent = 'Votre avis a bien été enregistré dans MongoDB !';
+                document.getElementById('commentInput').value = '';
+                document.getElementById('tagsInput').value = '';
+                document.getElementById('selectedMovieId').value = movieId;
+
+                await loadReviews();
+            } catch (err) {
+                alertBox.className = 'alert alert-danger';
+                alertBox.textContent = 'Erreur lors de l’envoi de votre avis.';
+            }
+        });
+
+        // Charge les avis dès l'ouverture de la page
+        loadReviews();
+    </script>
+}

@@ -90,6 +90,7 @@ public class MovieController : Controller
             .AsNoTracking()
             .OrderBy(c => c.Name)
             .ToListAsync();
+
         List<MovieReview> reviews = [];
         double? averageRating = null;
         string? reviewError = null;
@@ -114,6 +115,7 @@ public class MovieController : Controller
         });
     }
 
+    // ---------- LOCATION (2 bases) ----------
     [HttpPost("Movie/Rent/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Rent(int id, int customerId)
@@ -129,6 +131,7 @@ public class MovieController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
+    // ---------- AVIS MONGODB ----------
     [HttpPost("Movie/Review")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Review(ReviewCreateViewModel model)
@@ -165,6 +168,7 @@ public class MovieController : Controller
             TempData["ErrorMessage"] = "L'avis n'a pas pu être enregistré : MongoDB n'est pas accessible.";
             return RedirectToAction(nameof(Details), new { id = model.MovieId });
         }
+
         TempData["SuccessMessage"] = "Votre avis a été enregistré.";
         return RedirectToAction(nameof(Details), new { id = model.MovieId });
     }
@@ -190,6 +194,7 @@ public class MovieController : Controller
             return View(movie);
         }
 
+        movie.IsAvailable = true;
         _context.Movies.Add(movie);
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
@@ -234,10 +239,8 @@ public class MovieController : Controller
         return View(movie);
     }
 
-    private async Task<bool> GenreExistsAsync(int genreId)
-    {
-        throw new NotImplementedException();
-    }
+    private Task<bool> GenreExistsAsync(int genreId)
+        => _context.Genres.AsNoTracking().AnyAsync(g => g.Id == genreId);
 
     // ---------- DELETE ----------
     [HttpGet("Movie/Delete/{id:int}")]
@@ -288,11 +291,20 @@ public class MovieController : Controller
         return Content(customer.Name ?? string.Empty);
     }
 
-
     private async Task LoadGenresAsync()
     {
         var genres = await _context.Genres.AsNoTracking().OrderBy(g => g.Name).ToListAsync();
         ViewBag.Genres = new SelectList(genres, nameof(Genre.Id), nameof(Genre.Name));
     }
+    [HttpPost("Movie/Return/{id:int}")]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Return(int id)
+{
+    var result = await _rentalService.ReturnAsync(id, HttpContext.RequestAborted);
 
+    TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+        result.Succeeded ? "Le film a été rendu et est de nouveau disponible." : result.Error;
+
+    return RedirectToAction(nameof(Details), new { id });
+}
 }

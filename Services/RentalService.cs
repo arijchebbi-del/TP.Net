@@ -55,4 +55,23 @@ public sealed class RentalService
             return (false, "La location n'a pas pu être enregistrée.");
         }
     }
+
+    public async Task<(bool Succeeded, string? Error)> ReturnAsync(
+        int movieId,
+        CancellationToken cancellationToken = default)
+    {
+        var movie = await catalog.Movies
+            .FirstOrDefaultAsync(m => m.Id == movieId, cancellationToken);
+
+        if (movie is null)
+            return (false, "Film introuvable.");
+
+        if (movie.IsAvailable)
+            return (false, "Ce film est déjà disponible.");
+
+        movie.IsAvailable = true;
+        await catalog.SaveChangesAsync(cancellationToken);
+
+        return (true, null);
+    }
 }

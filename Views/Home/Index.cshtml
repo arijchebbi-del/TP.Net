@@ -1,9 +1,7 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
-}
     ViewData["Title"] = "Tableau de bord";
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
+}
+
 <section class="home-dashboard">
     <div class="home-hero">
         <div>
@@ -39,10 +37,11 @@
             <span class="section-card-link">Voir les genres <span aria-hidden="true">&#8594;</span></span>
         </a>
 
-        <a class="section-card" href="/api/movies/1/reviews">
+      
+        <a class="section-card" asp-controller="Home" asp-action="Reviews">
             <span class="section-card-kicker">MongoDB</span>
             <h3>Avis clients</h3>
-            <p>Lire les avis associés au film numéro 1 depuis l’API NoSQL.</p>
+            <p>Consulter tous les avis détaillés et publier votre propre note.</p>
             <span class="section-card-link">Ouvrir les avis <span aria-hidden="true">&#8594;</span></span>
         </a>
 
@@ -62,3 +61,4 @@
         </div>
         <span class="status-pill"><span></span> Connecté</span>
     </div>
+</section>

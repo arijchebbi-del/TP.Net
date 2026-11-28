@@ -4,30 +4,44 @@
     ViewData["Title"] = "Clients";
 }
 
-<h1>Clients</h1>
+<section class="home-dashboard">
+    <div class="home-hero">
+        <div>
+            <p class="eyebrow">Base Locations • Clients</p>
+            <h1>Liste des clients</h1>
+            <p class="home-intro">Consultez les clients et leurs réductions associées.</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create">+ Nouveau client</a>
+    </div>
 
-<p>
-    <a class="btn btn-primary" asp-action="Create">Ajouter un client</a>
-</p>
-
-<table class="table">
-    <thead>
-        <tr>
-            <th>Nom</th>
-            <th>Email</th>
-            <th>Type d'abonnement</th>
-            <th>Remise</th>
-        </tr>
-    </thead>
-    <tbody>
-    @foreach (var customer in Model)
-    {
-        <tr>
-            <td>@customer.Name</td>
-            <td>@customer.Email</td>
-            <td>@customer.MembershipTypeName</td>
-            <td>@customer.DiscountPercent %</td>
-        </tr>
-    }
-    </tbody>
-</table>
+    <div class="bg-white rounded-4 shadow-sm p-4">
+        @if (!Model.Any())
+        {
+            <p class="text-muted mb-0">Aucun client enregistré pour le moment.</p>
+        }
+        else
+        {
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>E-mail</th>
+                        <th>Abonnement</th>
+                        <th>Réduction</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@customer.Name</td>
+                            <td>@(customer.Email ?? "—")</td>
+                            <td>@customer.MembershipTypeName</td>
+                            <td>@customer.DiscountPercent %</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</section>
