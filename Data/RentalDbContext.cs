@@ -54,4 +54,6 @@ public int MovieId { get; set; } // référence LOGIQUE vers Movie (autre base) 
 public int CustomerId { get; set; }
 public Customer? Customer { get; set; }
 public DateTime RentedAt { get; set; }
+    public DateTime RentalDate { get; internal set; }
+    public DateTime? ReturnDate { get; internal set; }
 }

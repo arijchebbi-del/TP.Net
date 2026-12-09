@@ -13,13 +13,13 @@ public class MovieController : Controller
     private const int MaxPageSize = 50;
     private readonly ApplicationDbContext _context;
     private readonly RentalDbContext _rentalContext;
-    private readonly RentalService _rentalService;
+    private readonly IRentalService _rentalService;
     private readonly ReviewService _reviewService;
 
     public MovieController(
         ApplicationDbContext context,
         RentalDbContext rentalContext,
-        RentalService rentalService,
+        IRentalService rentalService,
         ReviewService reviewService)
     {
         _context = context;

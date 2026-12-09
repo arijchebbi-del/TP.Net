@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AspCoreFirstApp.Services;
 
-public sealed class RentalService
+public sealed class RentalService : IRentalService
 {
     private readonly ApplicationDbContext catalog;
     private readonly RentalDbContext rentals;
