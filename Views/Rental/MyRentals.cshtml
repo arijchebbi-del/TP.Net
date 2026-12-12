@@ -1,0 +1,46 @@
+@model IEnumerable<AspCoreFirstApp.ViewModels.RentalHistoryItemVm>
+
+@{
+    ViewData["Title"] = "Mes locations";
+}
+
+<h1>Mes locations</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<div class="table-responsive">
+<table class="table table-striped table-hover align-middle mt-3">
+    <thead>
+        <tr>
+            <th>Film</th>
+            <th>Date de location</th>
+            <th>Date de retour</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr><td colspan="4" class="text-muted">Vous n'avez pas encore de location.</td></tr>
+        }
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.MovieTitle</td>
+                <td>@item.RentalDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@(item.ReturnDate?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "En cours")</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.RentalId" class="btn btn-sm btn-outline-primary">Détails</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>

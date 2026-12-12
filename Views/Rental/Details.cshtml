@@ -1,0 +1,26 @@
+@model AspCoreFirstApp.ViewModels.RentalHistoryItemVm
+
+@{
+    ViewData["Title"] = "Détails de la location";
+}
+
+<h1>Détails de la location #@Model.RentalId</h1>
+
+<dl class="row mt-3">
+    @if (User.IsInRole("Admin"))
+    {
+        <dt class="col-sm-3">Client</dt>
+        <dd class="col-sm-9">@Model.CustomerName</dd>
+    }
+
+    <dt class="col-sm-3">Film</dt>
+    <dd class="col-sm-9">@Model.MovieTitle</dd>
+
+    <dt class="col-sm-3">Date de location</dt>
+    <dd class="col-sm-9">@Model.RentalDate.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+
+    <dt class="col-sm-3">Date de retour</dt>
+    <dd class="col-sm-9">@(Model.ReturnDate?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "En cours")</dd>
+</dl>
+
+<a asp-action="MyRentals" class="btn btn-outline-secondary">Retour à mes locations</a>
