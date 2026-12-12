@@ -2,63 +2,56 @@
     ViewData["Title"] = "Tableau de bord";
 }
 
-<section class="home-dashboard">
-    <div class="home-hero">
-        <div>
-            <p class="eyebrow">Cinema workspace</p>
-            <h1>Votre espace cinéma</h1>
-            <p class="home-intro">Retrouvez rapidement le catalogue, les genres et les avis clients.</p>
-        </div>
-        <a class="btn btn-primary home-hero-action" asp-controller="Movie" asp-action="Index">
-            Ouvrir le catalogue
-        </a>
+<section class="py-3">
+    <div class="bg-light border rounded p-4 p-md-5 mb-4">
+        <h1 class="display-5">Votre espace cinéma</h1>
+        <p class="lead">Retrouvez rapidement le catalogue, les genres et les avis clients.</p>
+        <a class="btn btn-primary" asp-controller="Movie" asp-action="Index">Ouvrir le catalogue</a>
     </div>
 
-    <div class="section-heading">
-        <div>
-            <p class="eyebrow">Sections</p>
-            <h2>Que souhaitez-vous consulter ?</h2>
+    <h2 class="h4 mb-3">Que souhaitez-vous consulter ?</h2>
+
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+        <div class="col">
+            <a class="card h-100 text-decoration-none text-dark" asp-controller="Movie" asp-action="Index">
+                <div class="card-body">
+                    <h3 class="h5 card-title">Films</h3>
+                    <p class="card-text">Parcourir, créer, modifier ou supprimer les films du catalogue.</p>
+                    <span class="btn btn-outline-primary">Voir les films</span>
+                </div>
+            </a>
         </div>
-        <span class="section-count">4 espaces</span>
+        <div class="col">
+            <a class="card h-100 text-decoration-none text-dark" asp-controller="Genre" asp-action="Index">
+                <div class="card-body">
+                    <h3 class="h5 card-title">Genres</h3>
+                    <p class="card-text">Consulter les genres disponibles et ajouter une nouvelle catégorie.</p>
+                    <span class="btn btn-outline-primary">Voir les genres</span>
+                </div>
+            </a>
+        </div>
+        <div class="col">
+            <a class="card h-100 text-decoration-none text-dark" asp-controller="Home" asp-action="Reviews">
+                <div class="card-body">
+                    <h3 class="h5 card-title">Avis clients</h3>
+                    <p class="card-text">Consulter les avis détaillés et publier votre propre note.</p>
+                    <span class="btn btn-outline-primary">Ouvrir les avis</span>
+                </div>
+            </a>
+        </div>
+        <div class="col">
+            <a class="card h-100 text-decoration-none text-dark" asp-controller="Home" asp-action="Privacy">
+                <div class="card-body">
+                    <h3 class="h5 card-title">Informations</h3>
+                    <p class="card-text">Consulter les informations générales et la page de confidentialité.</p>
+                    <span class="btn btn-outline-primary">En savoir plus</span>
+                </div>
+            </a>
+        </div>
     </div>
 
-    <div class="section-grid">
-        <a class="section-card section-card-primary" asp-controller="Movie" asp-action="Index">
-            <span class="section-card-kicker">Catalogue</span>
-            <h3>Films</h3>
-            <p>Parcourir, créer, modifier ou supprimer les films du catalogue.</p>
-            <span class="section-card-link">Voir les films <span aria-hidden="true">&#8594;</span></span>
-        </a>
-
-        <a class="section-card" asp-controller="Genre" asp-action="Index">
-            <span class="section-card-kicker">Organisation</span>
-            <h3>Genres</h3>
-            <p>Consulter les genres disponibles et ajouter une nouvelle catégorie.</p>
-            <span class="section-card-link">Voir les genres <span aria-hidden="true">&#8594;</span></span>
-        </a>
-
-      
-        <a class="section-card" asp-controller="Home" asp-action="Reviews">
-            <span class="section-card-kicker">MongoDB</span>
-            <h3>Avis clients</h3>
-            <p>Consulter tous les avis détaillés et publier votre propre note.</p>
-            <span class="section-card-link">Ouvrir les avis <span aria-hidden="true">&#8594;</span></span>
-        </a>
-
-        <a class="section-card section-card-muted" asp-controller="Home" asp-action="Privacy">
-            <span class="section-card-kicker">Application</span>
-            <h3>Informations</h3>
-            <p>Consulter les informations générales et la page de confidentialité.</p>
-            <span class="section-card-link">En savoir plus <span aria-hidden="true">&#8594;</span></span>
-        </a>
-    </div>
-
-    <div class="architecture-note">
-        <div>
-            <p class="eyebrow">Architecture active</p>
-            <h2>Catalogue SQL + location séparée</h2>
-            <p>Le catalogue utilise son contexte de données principal. Les locations sont isolées dans le contexte SQL Server dédié.</p>
-        </div>
-        <span class="status-pill"><span></span> Connecté</span>
+    <div class="alert alert-info mt-4 mb-0">
+        <h2 class="h5">Catalogue SQL et locations séparées</h2>
+        <p class="mb-0">Le catalogue utilise son contexte de données principal. Les locations sont isolées dans le contexte SQL Server dédié.</p>
     </div>
 </section>

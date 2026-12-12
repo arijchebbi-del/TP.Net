@@ -1,0 +1,26 @@
+@model Genre
+
+@{
+    ViewData["Title"] = "Détails du genre";
+}
+
+<section class="py-3">
+    <h1>@Model.Name</h1>
+    <h2 class="h4 mt-4">Films de ce genre</h2>
+    @if (Model.Movies.Count == 0)
+    {
+        <p class="text-muted">Aucun film n'est associé à ce genre.</p>
+    }
+    else
+    {
+        <ul class="list-group mb-3">
+            @foreach (var movie in Model.Movies)
+            {
+                <li class="list-group-item">
+                    <a asp-controller="Movie" asp-action="Details" asp-route-id="@movie.Id">@movie.Name</a>
+                </li>
+            }
+        </ul>
+    }
+    <a class="btn btn-outline-secondary" asp-action="Index">Retour aux genres</a>
+</section>

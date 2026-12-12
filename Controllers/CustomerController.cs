@@ -1,11 +1,13 @@
 using AspCoreFirstApp.Data;
 using AspCoreFirstApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace AspCoreFirstApp.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class CustomerController : Controller
 {
     private readonly RentalDbContext _db;

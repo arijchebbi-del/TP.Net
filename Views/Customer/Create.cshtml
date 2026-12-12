@@ -4,17 +4,17 @@
     ViewData["Title"] = "Nouveau client";
 }
 
-<section class="home-dashboard">
-    <div class="home-hero">
+<section class="py-3">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <p class="eyebrow">Base Locations • Ajout</p>
             <h1>Ajouter un client</h1>
-            <p class="home-intro">Renseignez les coordonnées du client et son type d'abonnement.</p>
+            <p class="text-muted mb-0">Renseignez les coordonnées du client et son type d'abonnement.</p>
         </div>
-        <a class="btn btn-outline-light" asp-action="Index">← Retour aux clients</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Retour aux clients</a>
     </div>
 
-    <div class="bg-white rounded-4 shadow-sm p-4" style="max-width: 600px;">
+    <div class="card">
+        <div class="card-body">
         @if (ViewBag.Errors is List<string> errors && errors.Any())
         {
             <div class="alert alert-danger">
@@ -27,7 +27,7 @@
             </div>
         }
 
-        <form asp-action="Create" method="post">
+        <form asp-action="Create" method="post" class="col-lg-7">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
             <div class="mb-3">
@@ -55,6 +55,7 @@
                 <a class="btn btn-outline-secondary" asp-action="Index">Annuler</a>
             </div>
         </form>
+        </div>
     </div>
 </section>
 

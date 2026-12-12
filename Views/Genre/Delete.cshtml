@@ -1,0 +1,15 @@
+@model Genre
+
+@{
+    ViewData["Title"] = "Supprimer un genre";
+}
+
+<section class="py-3">
+    <h1>Supprimer un genre</h1>
+    <div class="alert alert-warning">Voulez-vous vraiment supprimer le genre « @Model.Name » ?</div>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+    </form>
+</section>

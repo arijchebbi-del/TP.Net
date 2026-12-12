@@ -4,46 +4,43 @@
     ViewData["Title"] = "Genres";
 }
 
-<section class="home-dashboard">
-    <div class="home-hero">
+<section class="py-3">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <p class="eyebrow">Organisation • Catalogue</p>
             <h1>Liste des genres</h1>
-            <p class="home-intro">Gérez les catégories disponibles pour classer les films de votre catalogue.</p>
+            <p class="text-muted mb-0">Gérez les catégories disponibles pour classer les films de votre catalogue.</p>
         </div>
-        <a class="btn btn-primary home-hero-action" asp-action="Create">
-            + Nouveau genre
-        </a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="btn btn-primary" asp-action="Create">Nouveau genre</a>
+        }
     </div>
 
-    <div class="section-heading">
-        <div>
-            <p class="eyebrow">Catégories</p>
-            <h2>Genres enregistrés</h2>
-        </div>
-        <span class="section-count">@Model.Count() genre(s)</span>
-    </div>
+    <h2 class="h4">Genres enregistrés <span class="badge bg-secondary">@Model.Count()</span></h2>
 
     @if (!Model.Any())
     {
-        <div class="architecture-note">
-            <div>
-                <p class="eyebrow">Aucun élément</p>
-                <h2>Aucun genre enregistré</h2>
-                <p>Commencez par créer une première catégorie (Action, Comédie, Drame...).</p>
-            </div>
-            <a class="btn btn-primary" asp-action="Create">Créer un genre</a>
+        <div class="alert alert-info d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <p class="mb-0">Aucun genre enregistré. Commencez par créer une première catégorie (Action, Comédie, Drame...).</p>
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="btn btn-primary" asp-action="Create">Créer un genre</a>
+            }
         </div>
     }
     else
     {
-        <div class="table-responsive bg-white rounded-4 shadow-sm p-3">
+        <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr class="text-uppercase small text-muted">
-                        <th style="width: 140px;">Identifiant</th>
+                        <th>Identifiant</th>
                         <th>Nom du genre</th>
-                        <th class="text-end">Statut</th>
+                        <th>Statut</th>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <th>Actions</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
@@ -51,10 +48,17 @@
                     {
                         <tr>
                             <td class="text-muted fw-semibold">#@item.Id</td>
-                            <td class="fw-bold">@item.Name</td>
-                            <td class="text-end">
+                            <td><a asp-action="Details" asp-route-id="@item.Id">@item.Name</a></td>
+                            <td>
                                 <span class="badge bg-light text-dark border">Actif</span>
                             </td>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <td>
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.Id">Modifier</a>
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Supprimer</a>
+                                </td>
+                            }
                         </tr>
                     }
                 </tbody>

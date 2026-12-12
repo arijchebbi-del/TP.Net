@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using AspCoreFirstApp.Data;
 using AspCoreFirstApp.Models;
 using AspCoreFirstApp.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using MongoDB.Driver;
 
 namespace AspCoreFirstApp.Controllers;
@@ -11,31 +13,34 @@ namespace AspCoreFirstApp.Controllers;
 public class MovieController : Controller
 {
     private const int MaxPageSize = 50;
+    private static readonly List<Customer> _customers =
+    [
+        new Customer { Id = 1, Name = "Customer 1" },
+        new Customer { Id = 2, Name = "Customer 2" },
+        new Customer { Id = 3, Name = "Customer 3" }
+    ];
     private readonly ApplicationDbContext _context;
-    private readonly RentalDbContext _rentalContext;
     private readonly IRentalService _rentalService;
     private readonly ReviewService _reviewService;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ICustomerAccountService _customerAccountService;
 
     public MovieController(
         ApplicationDbContext context,
-        RentalDbContext rentalContext,
         IRentalService rentalService,
-        ReviewService reviewService)
+        ReviewService reviewService,
+        UserManager<ApplicationUser> userManager,
+        ICustomerAccountService customerAccountService)
     {
         _context = context;
-        _rentalContext = rentalContext;
         _rentalService = rentalService;
         _reviewService = reviewService;
+        _userManager = userManager;
+        _customerAccountService = customerAccountService;
     }
 
-    private static readonly List<Customer> _customers = new()
-    {
-        new Customer { Id = 1, Name = "Customer 1" },
-        new Customer { Id = 2, Name = "Customer 2" },
-        new Customer { Id = 3, Name = "Customer 3" },
-    };
-
     // ---------- INDEX : tri + pagination ----------
+    [AllowAnonymous]
     [HttpGet("Movie")]
     [HttpGet("Movie/Index")]
     public async Task<IActionResult> Index(string? sortOrder, int page = 1, int pageSize = 5)
@@ -75,6 +80,7 @@ public class MovieController : Controller
     }
 
     // ---------- DETAILS ----------
+    [AllowAnonymous]
     [HttpGet("Movie/Details/{id:int}")]
     public async Task<IActionResult> Details(int id)
     {
@@ -85,11 +91,6 @@ public class MovieController : Controller
 
         if (movie == null)
             return NotFound();
-
-        var customers = await _rentalContext.Customers
-            .AsNoTracking()
-            .OrderBy(c => c.Name)
-            .ToListAsync();
 
         List<MovieReview> reviews = [];
         double? averageRating = null;
@@ -108,7 +109,6 @@ public class MovieController : Controller
         return View(new MovieDetailsViewModel
         {
             Movie = movie,
-            Customers = customers,
             Reviews = reviews,
             AverageRating = averageRating,
             ReviewError = reviewError
@@ -118,17 +118,27 @@ public class MovieController : Controller
     // ---------- LOCATION (2 bases) ----------
     [HttpPost("Movie/Rent/{id:int}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Rent(int id, int customerId)
+    [Authorize(Roles = "Customer,Admin")]
+    public async Task<IActionResult> Rent(int id)
     {
-        var result = await _rentalService.RentAsync(
+        var user = await _userManager.GetUserAsync(User);
+        if (user is null)
+            return Challenge();
+
+        var customer = await _customerAccountService.EnsureCustomerForUserAsync(user);
+        var result = await _rentalService.RentMovieAsync(
+            customer.Id,
             id,
-            customerId,
             HttpContext.RequestAborted);
 
-        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
-            result.Succeeded ? "Film loué avec succès." : result.Error;
+        if (!result.Success)
+        {
+            TempData["ErrorMessage"] = result.ErrorMessage ?? "La location n'a pas pu être effectuée.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
 
-        return RedirectToAction(nameof(Details), new { id });
+        TempData["Success"] = "Film loué avec succès.";
+        return RedirectToAction("MyRentals", "Rental");
     }
 
     // ---------- AVIS MONGODB ----------
@@ -174,6 +184,7 @@ public class MovieController : Controller
     }
 
     // ---------- CREATE ----------
+    [Authorize(Roles = "Admin")]
     [HttpGet("Movie/Create")]
     public async Task<IActionResult> Create()
     {
@@ -181,6 +192,7 @@ public class MovieController : Controller
         return View();
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost("Movie/Create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Name,GenreId")] Movie movie)
@@ -201,6 +213,7 @@ public class MovieController : Controller
     }
 
     // ---------- EDIT ----------
+    [Authorize(Roles = "Admin")]
     [HttpGet("Movie/Edit/{id:int}")]
     public async Task<IActionResult> Edit(int id)
     {
@@ -212,6 +225,7 @@ public class MovieController : Controller
         return View(movie);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost("Movie/Edit/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, IFormCollection _)
@@ -243,6 +257,7 @@ public class MovieController : Controller
         => _context.Genres.AsNoTracking().AnyAsync(g => g.Id == genreId);
 
     // ---------- DELETE ----------
+    [Authorize(Roles = "Admin")]
     [HttpGet("Movie/Delete/{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -257,6 +272,7 @@ public class MovieController : Controller
         return View(movie);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost("Movie/Delete/{id:int}")]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
@@ -282,6 +298,7 @@ public class MovieController : Controller
     }
 
     [HttpGet("Movie/CustomerDetails/{id:int}")]
+    [Authorize(Roles = "Admin")]
     public IActionResult CustomerDetails(int id)
     {
         var customer = _customers.FirstOrDefault(c => c.Id == id);
@@ -296,15 +313,16 @@ public class MovieController : Controller
         var genres = await _context.Genres.AsNoTracking().OrderBy(g => g.Name).ToListAsync();
         ViewBag.Genres = new SelectList(genres, nameof(Genre.Id), nameof(Genre.Name));
     }
+    [Authorize(Roles = "Admin")]
     [HttpPost("Movie/Return/{id:int}")]
-[ValidateAntiForgeryToken]
-public async Task<IActionResult> Return(int id)
-{
-    var result = await _rentalService.ReturnAsync(id, HttpContext.RequestAborted);
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Return(int id)
+    {
+        var result = await _rentalService.ReturnAsync(id, HttpContext.RequestAborted);
 
-    TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
-        result.Succeeded ? "Le film a été rendu et est de nouveau disponible." : result.Error;
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+            result.Succeeded ? "Le film a été rendu et est de nouveau disponible." : result.Error;
 
-    return RedirectToAction(nameof(Details), new { id });
-}
+        return RedirectToAction(nameof(Details), new { id });
+    }
 }
