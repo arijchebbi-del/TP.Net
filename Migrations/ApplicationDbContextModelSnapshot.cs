@@ -36,7 +36,9 @@ namespace AspCoreFirstApp.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("Name")
-                        .HasColumnType("longtext");
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
 
                     b.HasKey("Id");
 
@@ -48,30 +50,23 @@ namespace AspCoreFirstApp.Migrations
                         new
                         {
                             Id = 1,
-                            GenreId = 1,
+                            GenreId = 3,
                             IsAvailable = true,
-                            Name = "Movie 1"
+                            Name = "Inception"
                         },
                         new
                         {
                             Id = 2,
-                            GenreId = 2,
+                            GenreId = 1,
                             IsAvailable = true,
-                            Name = "Movie 2"
+                            Name = "Gladiator"
                         },
                         new
                         {
                             Id = 3,
                             GenreId = 3,
                             IsAvailable = true,
-                            Name = "Movie 3"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            GenreId = 1,
-                            IsAvailable = true,
-                            Name = "Movie 4"
+                            Name = "Interstellar"
                         });
                 });
 
@@ -90,6 +85,23 @@ namespace AspCoreFirstApp.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Genres");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Action"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Drame"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Science-fiction"
+                        });
                 });
 
             modelBuilder.Entity("AspCoreFirstApp.Models.Movie", b =>

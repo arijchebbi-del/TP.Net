@@ -12,7 +12,7 @@ public class Movie
 
     [Required(ErrorMessage = "Veuillez sélectionner un genre.")]
     public int GenreId { get; set; }
-
+    [ConcurrencyCheck]
     public bool IsAvailable { get; set; } = true;
 
     public Genre? Genre { get; set; }

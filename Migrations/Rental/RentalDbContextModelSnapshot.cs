@@ -75,10 +75,19 @@ namespace AspCoreFirstApp.Migrations.Rental
                     b.Property<int>("DiscountPercent")
                         .HasColumnType("int");
 
+                    b.Property<int>("DiscountRate")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DurationInMonth")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
+
+                    b.Property<int>("SignUpFee")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -89,19 +98,28 @@ namespace AspCoreFirstApp.Migrations.Rental
                         {
                             Id = 1,
                             DiscountPercent = 0,
-                            Name = "Standard"
+                            DiscountRate = 0,
+                            DurationInMonth = 0,
+                            Name = "Standard",
+                            SignUpFee = 0
                         },
                         new
                         {
                             Id = 2,
                             DiscountPercent = 10,
-                            Name = "Premium"
+                            DiscountRate = 0,
+                            DurationInMonth = 0,
+                            Name = "Premium",
+                            SignUpFee = 0
                         },
                         new
                         {
                             Id = 3,
                             DiscountPercent = 20,
-                            Name = "Gold"
+                            DiscountRate = 0,
+                            DurationInMonth = 0,
+                            Name = "Gold",
+                            SignUpFee = 0
                         });
                 });
 
@@ -119,7 +137,13 @@ namespace AspCoreFirstApp.Migrations.Rental
                     b.Property<int>("MovieId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("RentalDate")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<DateTime>("RentedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("ReturnDate")
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
