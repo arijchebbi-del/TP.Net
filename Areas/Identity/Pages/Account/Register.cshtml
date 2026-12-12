@@ -1,0 +1,42 @@
+@page
+@model AspCoreFirstApp.Areas.Identity.Pages.Account.RegisterModel
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Créer un compte";
+}
+
+<section class="py-3">
+    <h1>Créer un compte client</h1>
+    <div class="card">
+        <div class="card-body">
+            <form method="post" asp-route-returnUrl="@Model.ReturnUrl" class="col-lg-7">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="mb-3">
+                    <label asp-for="Input.Email" class="form-label">E-mail</label>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.City" class="form-label">Ville</label>
+                    <input asp-for="Input.City" class="form-control" autocomplete="address-level2" />
+                    <span asp-validation-for="Input.City" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.Password" class="form-label">Mot de passe</label>
+                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.ConfirmPassword" class="form-label">Confirmer le mot de passe</label>
+                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-primary">Créer mon compte</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
