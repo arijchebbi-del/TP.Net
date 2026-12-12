@@ -4,23 +4,21 @@
     ViewData["Title"] = "Films";
 }
 
-<section class="movie-page">
-    <div class="page-heading">
-        <div>
-            <p class="eyebrow">Catalogue</p>
-            <h1>Liste des films</h1>
-        </div>
+<section>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <h1 class="mb-0">Liste des films</h1>
         <a class="btn btn-primary" asp-action="ByRelease" asp-route-year="2020" asp-route-month="3">
             Films de mars 2020
         </a>
     </div>
 
-    <div class="table-wrapper">
-        <table class="table movie-table">
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
             <thead>
                 <tr>
                     <th>Identifiant</th>
                     <th>Nom du film</th>
+                    <th>Disponibilité</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -29,7 +27,19 @@
             {
                 <tr>
                     <td>@movie.Id</td>
-                    <td class="movie-name">@movie.Name</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@movie.Id">@movie.Name</a>
+                    </td>
+                    <td>
+                        @if (movie.IsAvailable)
+                        {
+                            <span class="badge bg-success">Disponible</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Loué</span>
+                        }
+                    </td>
                     <td>
                         <a class="btn btn-outline-primary btn-sm"
                            asp-action="Details" asp-route-id="@movie.Id">

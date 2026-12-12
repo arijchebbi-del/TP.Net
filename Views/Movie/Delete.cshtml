@@ -1,38 +1,26 @@
 @model AspCoreFirstApp.Models.Movie
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Supprimer un film";
 }
 
-<h1>Delete</h1>
-
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>Movie</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Id)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Id)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Name)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Name)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GenreId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GenreId)
-        </dd>
-    </dl>
-    
+<section class="py-3">
+    <h1>Supprimer un film</h1>
+    <div class="alert alert-warning">Voulez-vous vraiment supprimer ce film ?</div>
+    <div class="card mb-3">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Id)</dt>
+                <dd class="col-sm-10">@Html.DisplayFor(model => model.Id)</dd>
+                <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Name)</dt>
+                <dd class="col-sm-10">@Html.DisplayFor(model => model.Name)</dd>
+                <dt class="col-sm-2">@Html.DisplayNameFor(model => model.GenreId)</dt>
+                <dd class="col-sm-10">@Html.DisplayFor(model => model.GenreId)</dd>
+            </dl>
+        </div>
+    </div>
     <form asp-action="Delete">
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
     </form>
-</div>
+</section>
