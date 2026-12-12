@@ -1,4 +1,5 @@
 using AspCoreFirstApp.Data;
+using AspCoreFirstApp.Data.Seed;
 using AspCoreFirstApp.Models;
 using AspCoreFirstApp.Repositories;
 using AspCoreFirstApp.Services;
@@ -72,9 +73,9 @@ builder.Services.AddScoped<ReviewService>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
-
+builder.Services.AddScoped<ICustomerAccountService, CustomerAccountService>();
 var app = builder.Build();
-
+await IdentitySeeder.SeedRolesAndAdminAsync(app.Services);
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
