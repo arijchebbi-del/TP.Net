@@ -1,46 +1,28 @@
-using AspCoreFirstApp.Data;
 using AspCoreFirstApp.Models;
+using AspCoreFirstApp.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace AspCoreFirstApp.Controllers;
 
 [Authorize(Roles = "Admin")]
 public class CustomerController : Controller
 {
-    private readonly RentalDbContext _db;
+    private readonly ICustomerService _customerService;
 
-    public CustomerController(RentalDbContext db) => _db = db;
+    public CustomerController(ICustomerService customerService) => _customerService = customerService;
 
     [HttpGet]
     public async Task<IActionResult> Index()
-    {
-        var query = _db.Customers
-            .AsNoTracking()
-            .OrderBy(c => c.Name)
-            .Select(c => new CustomerIndexViewModel
-            {
-                Name = c.Name,
-                Email = c.Email,
-                MembershipTypeName = c.MembershipType != null
-                    ? c.MembershipType.Name
-                    : string.Empty,
-                DiscountPercent = c.MembershipType != null
-                    ? c.MembershipType.DiscountPercent
-                    : 0
-            });
+        => View(await _customerService.GetCustomersAsync());
 
-        Console.WriteLine(query.ToQueryString()); 
-
-        var customers = await query.ToListAsync();
-        return View(customers);
-    }
     [HttpGet]
     public async Task<IActionResult> Create()
     {
-        return View(await BuildCreateViewModelAsync());
+        return View(new CustomerCreateViewModel
+        {
+            MembershipTypes = await _customerService.GetMembershipTypeOptionsAsync()
+        });
     }
 
     [HttpPost]
@@ -49,9 +31,8 @@ public class CustomerController : Controller
     {
         if (!ModelState.IsValid)
         {
-            model.MembershipTypes = await GetMembershipTypeOptionsAsync();
+            model.MembershipTypes = await _customerService.GetMembershipTypeOptionsAsync();
 
-            //collection dess erreuurs
             ViewBag.Errors = ModelState.Values
                 .SelectMany(v => v.Errors)
                 .Select(e => e.ErrorMessage)
@@ -60,36 +41,10 @@ public class CustomerController : Controller
             return View(model);
         }
 
-        var customer = new Customer
-        {
-            Name = model.Name,
-            Email = model.Email,
-            MembershipTypeId = model.MembershipTypeId
-        };
-
-        _db.Customers.Add(customer);
-        await _db.SaveChangesAsync();
-
+        await _customerService.CreateCustomerAsync(
+            model.Name,
+            model.Email,
+            model.MembershipTypeId);
         return RedirectToAction(nameof(Index));
-    }
-    private async Task<CustomerCreateViewModel> BuildCreateViewModelAsync()
-    {
-        return new CustomerCreateViewModel
-        {
-            MembershipTypes = await GetMembershipTypeOptionsAsync()
-        };
-    }
-
-    private async Task<List<SelectListItem>> GetMembershipTypeOptionsAsync()
-    {
-        return await _db.MembershipTypes
-            .AsNoTracking()
-            .OrderBy(m => m.Name)
-            .Select(m => new SelectListItem
-            {
-                Value = m.Id.ToString(),
-                Text = $"{m.Name} ({m.DiscountPercent} %)"
-            })
-            .ToListAsync();
     }
 }

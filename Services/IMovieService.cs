@@ -5,6 +5,15 @@ namespace AspCoreFirstApp.Services;
 
 public interface IMovieService
 {
+    Task<MovieIndexViewModel> GetMovieIndexAsync(string? sortOrder, int page, int pageSize, CancellationToken ct = default);
+    Task<Movie?> GetMovieDetailsAsync(int id, CancellationToken ct = default);
+    Task<Movie?> GetMovieAsync(int id, CancellationToken ct = default);
+    Task<List<Genre>> GetGenresAsync(CancellationToken ct = default);
+    Task<bool> GenreExistsAsync(int genreId, CancellationToken ct = default);
+    Task<bool> MovieExistsAsync(int movieId, CancellationToken ct = default);
+    Task CreateMovieAsync(Movie movie, CancellationToken ct = default);
+    Task<bool> UpdateMovieAsync(int id, string name, int genreId, CancellationToken ct = default);
+    Task DeleteMovieAsync(int id, CancellationToken ct = default);
     Task<List<Movie>> GetMoviesByGenreNameAsync(string genreName, CancellationToken ct = default);
     Task<List<Movie>> GetAllMoviesSortedAsync(CancellationToken ct = default);
     Task<List<Movie>> GetMoviesByGenreIdAsync(int genreId, CancellationToken ct = default);

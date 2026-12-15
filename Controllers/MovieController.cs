@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 using AspCoreFirstApp.Data;
 using AspCoreFirstApp.Models;
 using AspCoreFirstApp.Services;
@@ -12,27 +11,26 @@ namespace AspCoreFirstApp.Controllers;
 
 public class MovieController : Controller
 {
-    private const int MaxPageSize = 50;
     private static readonly List<Customer> _customers =
     [
         new Customer { Id = 1, Name = "Customer 1" },
         new Customer { Id = 2, Name = "Customer 2" },
         new Customer { Id = 3, Name = "Customer 3" }
     ];
-    private readonly ApplicationDbContext _context;
+    private readonly IMovieService _movieService;
     private readonly IRentalService _rentalService;
     private readonly ReviewService _reviewService;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly ICustomerAccountService _customerAccountService;
 
     public MovieController(
-        ApplicationDbContext context,
+        IMovieService movieService,
         IRentalService rentalService,
         ReviewService reviewService,
         UserManager<ApplicationUser> userManager,
         ICustomerAccountService customerAccountService)
     {
-        _context = context;
+        _movieService = movieService;
         _rentalService = rentalService;
         _reviewService = reviewService;
         _userManager = userManager;
@@ -44,50 +42,14 @@ public class MovieController : Controller
     [HttpGet("Movie")]
     [HttpGet("Movie/Index")]
     public async Task<IActionResult> Index(string? sortOrder, int page = 1, int pageSize = 5)
-    {
-        pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
-
-        var query = _context.Movies.Include(m => m.Genre).AsNoTracking();
-
-        // Liste blanche : seules ces valeurs de sortOrder sont acceptées
-        IOrderedQueryable<Movie> ordered = sortOrder switch
-        {
-            "name_desc"  => query.OrderByDescending(m => m.Name),
-            "genre"      => query.OrderBy(m => m.Genre!.Name),
-            "genre_desc" => query.OrderByDescending(m => m.Genre!.Name),
-            _            => query.OrderBy(m => m.Name)
-        };
-
-        var totalCount = await query.CountAsync();
-        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
-        page = Math.Clamp(page, 1, totalPages);
-
-        var movies = await ordered
-            .ThenBy(m => m.Id)               // ordre stable entre les pages
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync();
-
-        return View(new MovieIndexViewModel
-        {
-            Movies = movies,
-            SortOrder = sortOrder,
-            Page = page,
-            PageSize = pageSize,
-            TotalPages = totalPages,
-            TotalCount = totalCount
-        });
-    }
+        => View(await _movieService.GetMovieIndexAsync(sortOrder, page, pageSize, HttpContext.RequestAborted));
 
     // ---------- DETAILS ----------
     [AllowAnonymous]
     [HttpGet("Movie/Details/{id:int}")]
     public async Task<IActionResult> Details(int id)
     {
-        var movie = await _context.Movies
-            .Include(m => m.Genre)
-            .AsNoTracking()
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var movie = await _movieService.GetMovieDetailsAsync(id, HttpContext.RequestAborted);
 
         if (movie == null)
             return NotFound();
@@ -152,9 +114,7 @@ public class MovieController : Controller
             return RedirectToAction(nameof(Details), new { id = model.MovieId });
         }
 
-        var movieExists = await _context.Movies
-            .AsNoTracking()
-            .AnyAsync(m => m.Id == model.MovieId);
+        var movieExists = await _movieService.MovieExistsAsync(model.MovieId, HttpContext.RequestAborted);
 
         if (!movieExists)
             return NotFound();
@@ -197,7 +157,7 @@ public class MovieController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Name,GenreId")] Movie movie)
     {
-        if (!await GenreExistsAsync(movie.GenreId))
+        if (!await _movieService.GenreExistsAsync(movie.GenreId, HttpContext.RequestAborted))
             ModelState.AddModelError(nameof(Movie.GenreId), "Genre invalide.");
 
         if (!ModelState.IsValid)
@@ -207,8 +167,7 @@ public class MovieController : Controller
         }
 
         movie.IsAvailable = true;
-        _context.Movies.Add(movie);
-        await _context.SaveChangesAsync();
+        await _movieService.CreateMovieAsync(movie, HttpContext.RequestAborted);
         return RedirectToAction(nameof(Index));
     }
 
@@ -217,7 +176,7 @@ public class MovieController : Controller
     [HttpGet("Movie/Edit/{id:int}")]
     public async Task<IActionResult> Edit(int id)
     {
-        var movie = await _context.Movies.FindAsync(id);
+        var movie = await _movieService.GetMovieAsync(id, HttpContext.RequestAborted);
         if (movie == null)
             return NotFound();
 
@@ -230,14 +189,14 @@ public class MovieController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, IFormCollection _)
     {
-        var movie = await _context.Movies.FindAsync(id);
+        var movie = await _movieService.GetMovieAsync(id, HttpContext.RequestAborted);
         if (movie == null)
             return NotFound();
 
         // Met à jour uniquement Name et GenreId (protection contre le sur-postage)
         var updated = await TryUpdateModelAsync(movie, "", m => m.Name, m => m.GenreId);
 
-        if (updated && !await GenreExistsAsync(movie.GenreId))
+        if (updated && !await _movieService.GenreExistsAsync(movie.GenreId, HttpContext.RequestAborted))
         {
             ModelState.AddModelError(nameof(Movie.GenreId), "Genre invalide.");
             updated = false;
@@ -245,7 +204,14 @@ public class MovieController : Controller
 
         if (updated)
         {
-            await _context.SaveChangesAsync();
+            var saved = await _movieService.UpdateMovieAsync(
+                id,
+                movie.Name,
+                movie.GenreId,
+                HttpContext.RequestAborted);
+            if (!saved)
+                return NotFound();
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -253,18 +219,12 @@ public class MovieController : Controller
         return View(movie);
     }
 
-    private Task<bool> GenreExistsAsync(int genreId)
-        => _context.Genres.AsNoTracking().AnyAsync(g => g.Id == genreId);
-
     // ---------- DELETE ----------
     [Authorize(Roles = "Admin")]
     [HttpGet("Movie/Delete/{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var movie = await _context.Movies
-            .Include(m => m.Genre)
-            .AsNoTracking()
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var movie = await _movieService.GetMovieDetailsAsync(id, HttpContext.RequestAborted);
 
         if (movie == null)
             return NotFound();
@@ -278,12 +238,7 @@ public class MovieController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var movie = await _context.Movies.FindAsync(id);
-        if (movie != null)
-        {
-            _context.Movies.Remove(movie);
-            await _context.SaveChangesAsync();
-        }
+        await _movieService.DeleteMovieAsync(id, HttpContext.RequestAborted);
         return RedirectToAction(nameof(Index));
     }
 
@@ -310,7 +265,7 @@ public class MovieController : Controller
 
     private async Task LoadGenresAsync()
     {
-        var genres = await _context.Genres.AsNoTracking().OrderBy(g => g.Name).ToListAsync();
+        var genres = await _movieService.GetGenresAsync(HttpContext.RequestAborted);
         ViewBag.Genres = new SelectList(genres, nameof(Genre.Id), nameof(Genre.Name));
     }
     [Authorize(Roles = "Admin")]

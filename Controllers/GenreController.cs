@@ -1,29 +1,25 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
-using AspCoreFirstApp.Data;
 using AspCoreFirstApp.Models;
+using AspCoreFirstApp.Services;
 
 namespace AspCoreFirstApp.Controllers;
 
 public class GenreController : Controller
 {
-    private readonly ApplicationDbContext _db;
-    public GenreController(ApplicationDbContext db) => _db = db;
+    private readonly IGenreService _genreService;
+    public GenreController(IGenreService genreService) => _genreService = genreService;
 
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> Index()
-        => View(await _db.Genres.AsNoTracking().ToListAsync());
+        => View(await _genreService.GetGenresAsync());
 
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
-        var genre = await _db.Genres
-            .AsNoTracking()
-            .Include(g => g.Movies)
-            .FirstOrDefaultAsync(g => g.Id == id);
+        var genre = await _genreService.GetGenreWithMoviesAsync(id);
         return genre is null ? NotFound() : View(genre);
     }
 
@@ -38,8 +34,7 @@ public class GenreController : Controller
     {
         if (!ModelState.IsValid) return View(genre);
 
-        _db.Genres.Add(genre);
-        await _db.SaveChangesAsync();
+        await _genreService.CreateGenreAsync(genre);
         return RedirectToAction(nameof(Index));
     }
 
@@ -47,7 +42,7 @@ public class GenreController : Controller
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
-        var genre = await _db.Genres.FindAsync(id);
+        var genre = await _genreService.GetGenreAsync(id);
         return genre is null ? NotFound() : View(genre);
     }
 
@@ -61,8 +56,7 @@ public class GenreController : Controller
         if (!ModelState.IsValid)
             return View(genre);
 
-        _db.Genres.Update(genre);
-        await _db.SaveChangesAsync();
+        await _genreService.UpdateGenreAsync(genre);
         return RedirectToAction(nameof(Index));
     }
 
@@ -70,7 +64,7 @@ public class GenreController : Controller
     [HttpGet]
     public async Task<IActionResult> Delete(int id)
     {
-        var genre = await _db.Genres.AsNoTracking().FirstOrDefaultAsync(g => g.Id == id);
+        var genre = await _genreService.GetGenreAsync(id);
         return genre is null ? NotFound() : View(genre);
     }
 
@@ -79,18 +73,17 @@ public class GenreController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var genre = await _db.Genres.FindAsync(id);
+        var genre = await _genreService.GetGenreAsync(id);
         if (genre is null)
             return NotFound();
 
-        if (await _db.Movies.AnyAsync(movie => movie.GenreId == id))
+        if (!await _genreService.CanDeleteGenreAsync(id))
         {
             TempData["Error"] = "Impossible de supprimer ce genre tant qu'il est associé à un film.";
             return RedirectToAction(nameof(Index));
         }
 
-        _db.Genres.Remove(genre);
-        await _db.SaveChangesAsync();
+        await _genreService.DeleteGenreAsync(genre);
         return RedirectToAction(nameof(Index));
     }
 }

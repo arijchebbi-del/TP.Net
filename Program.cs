@@ -68,6 +68,8 @@ builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 
 builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IGenreService, GenreService>();
 builder.Services.AddScoped<IRentalService, RentalService>();
 builder.Services.AddScoped<ReviewService>();
 

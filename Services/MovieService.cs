@@ -16,6 +16,101 @@ public class MovieService : IMovieService
         _movieRepository = movieRepository;
         _genreRepository = genreRepository;
     }
+
+    public async Task<MovieIndexViewModel> GetMovieIndexAsync(
+        string? sortOrder,
+        int page,
+        int pageSize,
+        CancellationToken ct = default)
+    {
+        pageSize = Math.Clamp(pageSize, 1, 50);
+        var query = _movieRepository.Query().Include(movie => movie.Genre).AsNoTracking();
+
+        IOrderedQueryable<Movie> ordered = sortOrder switch
+        {
+            "name_desc" => query.OrderByDescending(movie => movie.Name),
+            "genre" => query.OrderBy(movie => movie.Genre!.Name),
+            "genre_desc" => query.OrderByDescending(movie => movie.Genre!.Name),
+            _ => query.OrderBy(movie => movie.Name)
+        };
+
+        var totalCount = await query.CountAsync(ct);
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+        page = Math.Clamp(page, 1, totalPages);
+        var movies = await ordered
+            .ThenBy(movie => movie.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        return new MovieIndexViewModel
+        {
+            Movies = movies,
+            SortOrder = sortOrder,
+            Page = page,
+            PageSize = pageSize,
+            TotalPages = totalPages,
+            TotalCount = totalCount
+        };
+    }
+
+    public Task<Movie?> GetMovieDetailsAsync(int id, CancellationToken ct = default)
+        => _movieRepository.Query()
+            .Include(movie => movie.Genre)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(movie => movie.Id == id, ct);
+
+    public Task<Movie?> GetMovieAsync(int id, CancellationToken ct = default)
+        => _movieRepository.GetByIdAsync(id, ct);
+
+    public Task<List<Genre>> GetGenresAsync(CancellationToken ct = default)
+        => _genreRepository.Query()
+            .AsNoTracking()
+            .OrderBy(genre => genre.Name)
+            .ToListAsync(ct);
+
+    public Task<bool> GenreExistsAsync(int genreId, CancellationToken ct = default)
+        => _genreRepository.Query()
+            .AsNoTracking()
+            .AnyAsync(genre => genre.Id == genreId, ct);
+
+    public Task<bool> MovieExistsAsync(int movieId, CancellationToken ct = default)
+        => _movieRepository.Query()
+            .AsNoTracking()
+            .AnyAsync(movie => movie.Id == movieId, ct);
+
+    public async Task CreateMovieAsync(Movie movie, CancellationToken ct = default)
+    {
+        await _movieRepository.AddAsync(movie, ct);
+        await _movieRepository.SaveChangesAsync(ct);
+    }
+
+    public async Task<bool> UpdateMovieAsync(
+        int id,
+        string name,
+        int genreId,
+        CancellationToken ct = default)
+    {
+        var movie = await _movieRepository.GetByIdAsync(id, ct);
+        if (movie is null)
+            return false;
+
+        movie.Name = name;
+        movie.GenreId = genreId;
+        await _movieRepository.SaveChangesAsync(ct);
+        return true;
+    }
+
+    public async Task DeleteMovieAsync(int id, CancellationToken ct = default)
+    {
+        var movie = await _movieRepository.GetByIdAsync(id, ct);
+        if (movie is null)
+            return;
+
+        _movieRepository.Remove(movie);
+        await _movieRepository.SaveChangesAsync(ct);
+    }
+
     public async Task<List<Movie>> GetMoviesByGenreNameAsync(string genreName, CancellationToken ct = default)
         => await _movieRepository.Query()
             .AsNoTracking()

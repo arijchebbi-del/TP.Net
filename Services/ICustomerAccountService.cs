@@ -1,5 +1,6 @@
 using AspCoreFirstApp.Data;
 using AspCoreFirstApp.Models;
+using AspCoreFirstApp.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,12 +13,17 @@ public interface ICustomerAccountService
 
 public class CustomerAccountService : ICustomerAccountService
 {
-    private readonly RentalDbContext _rentalContext;
+    private readonly IGenericRepository<Customer, RentalDbContext> _customerRepository;
+    private readonly IGenericRepository<MembershipType, RentalDbContext> _membershipTypeRepository;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public CustomerAccountService(RentalDbContext rentalContext, UserManager<ApplicationUser> userManager)
+    public CustomerAccountService(
+        IGenericRepository<Customer, RentalDbContext> customerRepository,
+        IGenericRepository<MembershipType, RentalDbContext> membershipTypeRepository,
+        UserManager<ApplicationUser> userManager)
     {
-        _rentalContext = rentalContext;
+        _customerRepository = customerRepository;
+        _membershipTypeRepository = membershipTypeRepository;
         _userManager = userManager;
     }
 
@@ -25,12 +31,12 @@ public class CustomerAccountService : ICustomerAccountService
     {
         if (user.CustomerId is int customerId)
         {
-            var existing = await _rentalContext.Customers.FindAsync(customerId);
+            var existing = await _customerRepository.GetByIdAsync(customerId);
             if (existing != null)
                 return existing;
         }
 
-        var defaultMembershipId = await _rentalContext.MembershipTypes
+        var defaultMembershipId = await _membershipTypeRepository.Query()
             .AsNoTracking()
             .OrderBy(m => m.DiscountPercent)
             .Select(m => m.Id)
@@ -44,8 +50,8 @@ public class CustomerAccountService : ICustomerAccountService
             MembershipTypeId = defaultMembershipId
         };
 
-        _rentalContext.Customers.Add(customer);
-        await _rentalContext.SaveChangesAsync();
+        await _customerRepository.AddAsync(customer);
+        await _customerRepository.SaveChangesAsync();
         user.CustomerId = customer.Id;
         var updateResult = await _userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)
